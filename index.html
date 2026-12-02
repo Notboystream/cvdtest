@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart risk estimator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F6EEF0;--card:#fff;--ink:#2A1420;--mute:#6E5662;--line:#E6D3DA;--teal:#1F8A8A;--low:#1F8A6A;--mid:#D69A0B;--hi:#D6303F;--track:#EBDDE2;--hb:#D6303F;--hb2:#8E1B2C;--vein:#3B6FB6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#190D14;--card:#27141E;--ink:#F6E9EE;--mute:#B79AA7;--line:#43232F;--teal:#4FC1BF;--low:#3CC79A;--mid:#F0B429;--hi:#FF6B76;--track:#3A1F2B;--hb:#FF5A69;--hb2:#B3283B;--vein:#6FA2EA;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+.w{max-width:1000px;margin:0 auto;padding:0 18px}
+section{padding:34px 0}
+h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:0 0 10px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.7rem;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);max-width:58ch;margin:0 0 20px}
+.hero{position:relative;overflow:hidden;padding:36px 0 20px}
+#cells{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hg{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:10px;align-items:center}
+@media(max-width:760px){.hg{grid-template-columns:1fr}}
+.school{display:inline-block;border:1.5px solid var(--hb);color:var(--hb);border-radius:99px;padding:5px 14px;font-weight:600;font-size:.9rem;margin-bottom:16px}
+.btn{font:inherit;font-weight:800;padding:13px 22px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block}
+.tilt{will-change:transform;max-width:340px;margin:0 auto;width:100%}
+.beat{transform-origin:100px 110px;animation:beat .8s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.07)}28%{transform:scale(1)}42%{transform:scale(1.035)}}
+.ch{cursor:pointer;transition:opacity .2s;opacity:.88}.ch:hover,.ch.on{opacity:1;filter:brightness(1.25)}
+.ch.on{stroke:var(--ink);stroke-width:2.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:.9rem;font-weight:600;margin-bottom:5px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus,select:focus,.btn:focus-visible,button:focus-visible,.chk:focus-within,summary:focus-visible,.ch:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.f{margin-bottom:14px}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;font-weight:600;font-size:.92rem}
+.chk input{width:20px;height:20px;accent-color:var(--hb);margin:0}
+#go{width:100%}
+#err{color:var(--hi);font-size:.9rem;min-height:1.3em;margin-top:8px}
+.res{text-align:center;position:sticky;top:12px}
+.ring{width:220px;max-width:80%;display:block;margin:0 auto}
+.arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.cat{font-weight:800;font-size:1.15rem;margin:6px 0 2px}
+.empty{color:var(--mute);padding:26px 8px}
+ul.tips{text-align:left;padding-left:18px;margin:12px 0 0;font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{font:inherit;font-size:.85rem;font-weight:600;padding:7px 12px;border-radius:99px;border:1.5px solid var(--teal);background:none;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--teal);color:var(--bg)}
+.note{font-size:.78rem;color:var(--mute);margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:10px}
+.info{min-height:110px}
+.info b{color:var(--hb)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:800;cursor:pointer}
+details p{margin:8px 0 0;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fact b{display:block;font-size:1.8rem;color:var(--hb);line-height:1.1}
+.ecg{width:100%;height:70px}
+.ecg path{stroke-dasharray:30 70;animation:ecg .8s linear infinite}
+@keyframes ecg{to{stroke-dashoffset:-100}}
+input[type=range]{padding:0;accent-color:var(--hb)}
+footer{text-align:center;padding:30px 18px 40px;color:var(--mute);border-top:1px solid var(--line)}
+footer b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.beat,.ecg path{animation:none}.arc{transition:none}html{scroll-behavior:auto}}
+
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:600;padding:10px;border:0;background:none;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--hb);color:#fff}
+.lb{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:600;margin-bottom:6px}
+.lb span{color:var(--hb);text-align:right}
+input[type=range].sl{-webkit-appearance:none;appearance:none;height:10px;border-radius:99px;border:0;padding:0;background:linear-gradient(90deg,var(--hb) var(--p,50%),var(--track) var(--p,50%))}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:4px solid var(--hb);cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sl::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--hb);cursor:grab}
+.sl:active::-webkit-slider-thumb{transform:scale(1.15)}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.tgs .chk{margin:0}
+.big{font-size:1.9rem;font-weight:800;line-height:1.1}
+.imp{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:.9rem;margin-top:8px}
+.imp i{font-style:normal;font-weight:800;color:var(--hi);min-width:34px}
+</style>
+</head>
+<body>
+<header class="hero">
+<canvas id="cells" aria-hidden="true"></canvas>
+<div class="w hg" id="hero">
+<div>
+<div class="school">By Ahmadiyya Int. School</div>
+<h1>Know your heart.</h1>
+<p class="sub">Move your cursor over the heart and watch it bend. Then slide a few health numbers to see your heart health score and risk.</p>
+<a class="btn" href="#calc">Try the calculator</a>
+</div>
+<div class="tilt" id="tilt">
+<svg viewBox="0 0 200 210" role="img" aria-label="Beating heart that warps toward your cursor">
+<defs>
+<filter id="warp" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="3"/><feDisplacementMap id="disp" in="SourceGraphic" scale="0"/></filter>
+<clipPath id="hc"><path id="hp" d="M100 185 C18 128 8 62 54 42 C80 30 100 46 100 58 C100 46 124 30 150 42 C196 62 182 128 100 185Z"/></clipPath>
+</defs>
+<g filter="url(#warp)"><g class="beat" id="beat">
+<path d="M88 44 C84 14 112 4 128 14 C142 22 144 38 138 50" fill="none" stroke="var(--hb2)" stroke-width="12" stroke-linecap="round"/>
+<path d="M70 44 C60 20 40 22 36 30" fill="none" stroke="var(--vein)" stroke-width="10" stroke-linecap="round"/>
+<path d="M112 46 C122 24 150 24 164 36" fill="none" stroke="var(--vein)" stroke-width="8" stroke-linecap="round"/>
+<g clip-path="url(#hc)">
+<rect class="ch" data-c="ra" tabindex="0" role="button" aria-label="Right atrium" x="0" y="0" width="100" height="105" fill="#8D5CA8"/>
+<rect class="ch" data-c="la" tabindex="0" role="button" aria-label="Left atrium" x="100" y="0" width="100" height="105" fill="#E0576A"/>
+<rect class="ch" data-c="rv" tabindex="0" role="button" aria-label="Right ventricle" x="0" y="105" width="100" height="110" fill="#6B73C6"/>
+<rect class="ch" data-c="lv" tabindex="0" role="button" aria-label="Left ventricle" x="100" y="105" width="100" height="110" fill="#C0283C"/>
+</g>
+<path d="M100 56 V183 M12 105 H188" stroke="var(--bg)" stroke-width="3" opacity=".8" pointer-events="none"/>
+<path d="M54 42 C80 30 100 46 100 58 C100 46 124 30 150 42 C196 62 182 128 100 185 C18 128 8 62 54 42Z" fill="none" stroke="var(--hb2)" stroke-width="3" pointer-events="none"/>
+</g></g>
+</svg>
+</div>
+</div>
+</header>
+
+<main>
+<section id="calc"><div class="w">
+<h2>Risk calculator</h2>
+<p class="sub">Drag the sliders. Your results update instantly, with no typing needed. Works for ages 13 to 80.</p>
+<div class="grid">
+<div class="card">
+<div class="f"><div class="lb">Sex</div><div class="seg" id="sex"><button type="button" data-v="m" class="on">Male</button><button type="button" data-v="f">Female</button></div></div>
+<div id="sl"></div>
+<div class="tgs">
+<label class="chk"><input id="bpt" type="checkbox">On blood pressure medicine</label>
+<label class="chk"><input id="smk" type="checkbox">I smoke</label>
+<label class="chk"><input id="dm" type="checkbox">I have diabetes</label>
+<label class="chk"><input id="fh" type="checkbox">Parent had early heart disease</label>
+</div>
+</div>
+<div class="card res" aria-live="polite">
+<svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+<circle cx="100" cy="100" r="84" fill="none" stroke="var(--track)" stroke-width="16"/>
+<circle id="arc" class="arc" cx="100" cy="100" r="84" fill="none" stroke="var(--teal)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8"/>
+<text id="pct" x="100" y="110" text-anchor="middle" fill="var(--ink)" style="font-size:44px;font-weight:800">--</text>
+<text x="100" y="134" text-anchor="middle" fill="var(--mute)" style="font-size:12px">heart health score</text>
+</svg>
+<div id="out"></div>
+<p class="note">Educational only, not a diagnosis. The 10-year risk uses the Pooled Cohort Equations (validated for ages 40 to 79, no prior heart disease). The heart health score is a simple habit index we made for learning; stress, sleep, activity and diet are not part of the clinical formula. Please talk to a doctor about your results.</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="w">
+<h2>Tour the heart</h2>
+<p class="sub">Tap a chamber on the heart below to see what it does. Blue vessels carry blood in; the dark red one carries it out.</p>
+<div class="two">
+<div class="card info" id="info" aria-live="polite"><b>Tap a chamber.</b> The heart is a muscle about the size of your fist with four chambers: two atria on top that receive blood and two ventricles below that pump it out.</div>
+<div>
+<label for="bpm">Heart rate: <span id="bv">75</span> beats per minute</label>
+<input id="bpm" type="range" min="50" max="150" value="75">
+<svg class="ecg" viewBox="0 0 260 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 40 H40 l6 -8 l6 8 H80 l6 6 l8 -36 l8 46 l6 -16 H150 l8 -12 l10 12 H260" fill="none" stroke="var(--hb)" stroke-width="3" stroke-linejoin="round"/></svg>
+<p class="sub" style="margin:0">Drag the slider: the heart above and the ECG trace both change speed. A resting adult is usually between 60 and 100 beats per minute.</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="w">
+<h2>What the numbers mean</h2>
+<p class="sub">Each input in the calculator connects to something happening inside your body.</p>
+<details><summary>Cholesterol</summary><p>Cholesterol is a waxy fat your cells need, carried in the blood by particles. LDL particles can lodge in artery walls and build plaque, a process called atherosclerosis. HDL particles help carry cholesterol back to the liver, which is why a higher HDL is protective.</p></details>
+<details><summary>Blood pressure</summary><p>Blood pressure is the force of blood against artery walls. When it stays high, the left ventricle works harder and its muscle thickens, and the artery lining gets tiny injuries where plaque can form. The top (systolic) number is the pressure while the heart is squeezing.</p></details>
+<details><summary>Smoking</summary><p>Chemicals in smoke damage the lining of blood vessels, make blood platelets stickier and lower oxygen in the blood. Risk starts falling within months of quitting and keeps falling for years.</p></details>
+<details><summary>Diabetes</summary><p>High blood sugar over time damages blood vessels and the nerves that control the heart. People with diabetes tend to develop heart disease earlier, so managing blood sugar protects the heart too.</p></details>
+<details><summary>Age and sex</summary><p>Arteries stiffen and plaque accumulates with age. Before menopause, hormones give women some protection, but risk rises for everyone as they get older.</p></details>
+</div></section>
+
+<section><div class="w">
+<h2>Heart facts</h2>
+<div class="facts">
+<div class="fact"><b>~100,000</b>times your heart beats every day</div>
+<div class="fact"><b>~7,500 L</b>of blood pumped daily (about 2,000 gallons)</div>
+<div class="fact"><b>~96,000 km</b>of blood vessels in an adult body</div>
+<div class="fact"><b>5 habits</b>that help most: stay active, eat plants, sleep well, avoid tobacco, manage stress</div>
+</div>
+</div></section>
+</main>
+<footer>Made by <b>Ahmadiyya Int. School</b><br>For learning only. Not medical advice.</footer>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* risk model */
+function pce(a){
+var la=Math.log(a.age),lt=Math.log(a.tc),lh=Math.log(a.hdl),ls=Math.log(a.sbp),q,r;
+if(a.sex==="m"){
+q=12.344*la+11.853*lt-2.664*la*lt-7.990*lh+1.769*la*lh+(a.bpt?1.797:1.764)*ls+(a.smk?7.837-1.795*la:0)+(a.dm?0.658:0);
+r=1-Math.pow(0.9144,Math.exp(q-61.18));
+}else{
+q=-29.799*la+4.884*la*la+13.540*lt-3.114*la*lt-13.578*lh+3.149*la*lh+(a.bpt?2.019:1.957)*ls+(a.smk?7.574-1.665*la:0)+(a.dm?0.661:0);
+r=1-Math.pow(0.9665,Math.exp(q+29.18));
+}
+return Math.max(0,Math.min(1,r))*100;
+}
+var V={},sex="m";
+var mm=function(v){return (v/38.67).toFixed(1)};
+var S=[
+["age","Age",13,80,45,1,function(v){return v+" years"}],
+["tc","Total cholesterol",120,320,190,1,function(v){return v+" mg/dL ("+mm(v)+" mmol/L)"}],
+["hdl","HDL (\u201cgood\u201d) cholesterol",25,100,50,1,function(v){return v+" mg/dL ("+mm(v)+" mmol/L)"}],
+["sbp","Systolic blood pressure",90,200,120,1,function(v){return v+" mmHg"}],
+["bmi","Body mass index (BMI)",16,40,24,.5,function(v){return v}],
+["stress","Stress level",0,10,4,1,function(v){return v+"/10 "+(v<4?"low":v<7?"moderate":"high")}],
+["sleep","Sleep per night",4,10,7,.5,function(v){return v+" hours"}],
+["act","Active days per week",0,7,3,1,function(v){return v+" days"}],
+["veg","Fruit and veg servings per day",0,8,4,1,function(v){return v}]
+];
+S.forEach(function(d){
+var w=document.createElement("div");w.className="f";
+w.innerHTML='<div class="lb"><label for="'+d[0]+'">'+d[1]+'</label><span id="v_'+d[0]+'"></span></div><input class="sl" type="range" id="'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[5]+'" value="'+d[4]+'">';
+$("sl").appendChild(w);
+var el=w.querySelector("input");
+function up(){V[d[0]]=+el.value;$("v_"+d[0]).textContent=d[6](+el.value);el.style.setProperty("--p",((el.value-d[2])/(d[3]-d[2])*100)+"%");update()}
+el.addEventListener("input",up);V[d[0]]=d[4];$("v_"+d[0]).textContent=d[6](d[4]);el.style.setProperty("--p",((d[4]-d[2])/(d[3]-d[2])*100)+"%");
+});
+document.querySelectorAll("#sex button").forEach(function(b){b.onclick=function(){sex=b.dataset.v;document.querySelectorAll("#sex button").forEach(function(o){o.classList.toggle("on",o===b)});update()}});
+document.querySelectorAll(".tgs input").forEach(function(i){i.onchange=update});
+function update(){
+var a={age:V.age,sex:sex,tc:V.tc,hdl:V.hdl,sbp:V.sbp,bpt:$("bpt").checked,smk:$("smk").checked,dm:$("dm").checked};
+var fh=$("fh").checked,P=[];
+function add(p,t){if(p>0)P.push([p,t])}
+add(a.smk?20:0,"Quitting smoking helps your blood vessels recover.");
+add(a.dm?12:0,"Keep blood sugar well controlled with your doctor.");
+add(fh?8:0,"Family history can\u2019t be changed, so regular check-ups matter.");
+add(a.sbp>=140?14:a.sbp>=130?8:a.sbp>=120?3:0,"Lower blood pressure with less salt, activity and a healthy weight.");
+add(a.tc>=240?10:a.tc>=200?4:0,"Reduce saturated fat and eat more fibre to lower cholesterol.");
+add(a.hdl<40?8:a.hdl<50?3:0,"Exercise and healthy fats (nuts, fish, olive oil) can raise HDL.");
+add(V.bmi>=30?10:V.bmi>=25?4:V.bmi<18.5?3:0,"Aim for a BMI between 18.5 and 25 with food and activity.");
+add(V.stress>3?Math.round((V.stress-3)*1.5):0,"Try breathing exercises, time outdoors, or talking with someone you trust to ease stress.");
+add(V.sleep<6||V.sleep>9?6:V.sleep<7?3:0,"Aim for 7 to 9 hours of sleep on a regular schedule.");
+add(V.act===0?10:V.act<3?5:V.act<5?2:0,"Work up to about 150 minutes of movement a week.");
+add(V.veg<2?8:V.veg<4?4:V.veg<5?2:0,"Add fruit and vegetables to more meals.");
+var score=100;P.forEach(function(x){score-=x[0]});score=Math.max(0,Math.min(100,Math.round(score)));
+var col=score>=80?"var(--low)":score>=60?"var(--mid)":"var(--hi)";
+var band=score>=80?"Strong heart habits":score>=60?"Room to improve":"Needs attention";
+var arc=$("arc");arc.style.stroke=col;arc.style.strokeDashoffset=527.8*(1-score/100);
+$("pct").textContent=score;
+var h='<div class="cat" style="color:'+col+'">'+band+'</div>';
+if(a.age>=40&&a.age<=79){
+var p=pce(a),c=p<5?"low":p<7.5?"borderline":p<20?"intermediate":"high";
+var cc=p<5?"var(--low)":p<20?"var(--mid)":"var(--hi)";
+h+='<div class="note" style="margin:10px 0 4px;border:0;padding:0">10-year heart attack or stroke risk</div><div class="big" style="color:'+cc+'">'+p.toFixed(1)+'%</div><div>'+c+' risk: about '+Math.round(p)+' in 100 people with these numbers</div>';
+}else{
+h+='<div class="note" style="margin:10px 0 0;border:0;padding:0">'+(a.age<40?"Clinical 10-year risk formulas are only validated from age 40, so your heart health score is shown instead."+(a.age<18?" For teens, the habits below matter most because they carry into adulthood.":""):"Clinical 10-year risk formulas are only validated up to age 79, so your heart health score is shown instead.")+'</div>';
+}
+P.sort(function(x,y){return y[0]-x[0]});
+var top=P.slice(0,3);
+h+=top.length?'<div class="note" style="margin:14px 0 0;border:0;padding:0">Biggest things to improve</div>'+top.map(function(x){return'<div class="imp"><i>\u2212'+x[0]+'</i><span>'+x[1]+'</span></div>'}).join(""):'<div class="imp"><span>Nothing stands out. Keep up your habits and get regular check-ups.</span></div>';
+$("out").innerHTML=h;
+}
+update();
+
+/* anatomy */
+var D={ra:"<b>Right atrium.</b> Receives oxygen-poor blood coming back from the body through the large veins (the vena cava).",
+rv:"<b>Right ventricle.</b> Pumps that blood to the lungs through the pulmonary artery so it can pick up oxygen.",
+la:"<b>Left atrium.</b> Receives fresh, oxygen-rich blood returning from the lungs.",
+lv:"<b>Left ventricle.</b> The strongest chamber. It pushes blood out through the aorta to the whole body. High blood pressure makes it work harder and thicken over time."};
+function pick(el){document.querySelectorAll(".ch").forEach(function(c){c.classList.remove("on")});el.classList.add("on");$("info").innerHTML=D[el.dataset.c]}
+document.querySelectorAll(".ch").forEach(function(el){el.addEventListener("click",function(){pick(el)});el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(el)}})});
+$("bpm").oninput=function(){var s=(60/this.value).toFixed(2)+"s";$("bv").textContent=this.value;$("beat").style.animationDuration=s;document.querySelector(".ecg path").style.animationDuration=s};
+
+/* cursor warp + 3D tilt */
+var tilt=$("tilt"),hero=$("hero"),disp=$("disp"),turb=$("turb");
+var mx=0,my=0,near=0,cur={r:0,x:0,y:0,s:0,f:.012},tgt={r:0,x:0,y:0,s:0,f:.012};
+var still=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+var pointer={x:-999,y:-999};
+window.addEventListener("pointermove",function(e){
+pointer.x=e.clientX;pointer.y=e.clientY;
+var b=tilt.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.sqrt(dx*dx+dy*dy);
+tgt.y=Math.max(-25,Math.min(25,dx*.06));tgt.x=Math.max(-25,Math.min(25,-dy*.06));
+tgt.s=Math.max(0,34-d/14);tgt.f=.008+Math.min(Math.abs(dx),600)/600*.02;
+});
+document.addEventListener("pointerleave",function(){pointer.x=pointer.y=-999;tgt.x=tgt.y=tgt.s=0;tgt.f=.012});
+
+/* blood cells */
+var cv=$("cells"),cx=cv.getContext("2d"),cells=[],W=0,H=0;
+function size(){var b=cv.parentNode.getBoundingClientRect();W=cv.width=b.width;H=cv.height=b.height;}
+size();window.addEventListener("resize",size);
+for(var i=0;i<46;i++)cells.push({x:Math.random()*900,y:Math.random()*500,r:6+Math.random()*9,vx:.2+Math.random()*.5,vy:(Math.random()-.5)*.2,ox:0,oy:0});
+function frame(){
+cur.x+=(tgt.x-cur.x)*.1;cur.y+=(tgt.y-cur.y)*.1;cur.s+=(tgt.s-cur.s)*.1;cur.f+=(tgt.f-cur.f)*.1;
+tilt.style.transform="perspective(700px) rotateX("+cur.x.toFixed(2)+"deg) rotateY("+cur.y.toFixed(2)+"deg)";
+disp.setAttribute("scale",cur.s.toFixed(2));turb.setAttribute("baseFrequency",cur.f.toFixed(4));
+var hb=cv.getBoundingClientRect();
+cx.clearRect(0,0,W,H);
+cells.forEach(function(c){
+c.x+=c.vx;c.y+=c.vy;if(c.x>W+20)c.x=-20;if(c.y<-20)c.y=H+20;if(c.y>H+20)c.y=-20;
+var px=c.x+c.ox,py=c.y+c.oy,dx=px-(pointer.x-hb.left),dy=py-(pointer.y-hb.top),d=Math.sqrt(dx*dx+dy*dy)||1;
+if(d<130){var f=(130-d)/130*6;c.ox+=dx/d*f;c.oy+=dy/d*f}
+c.ox*=.93;c.oy*=.93;px=c.x+c.ox;py=c.y+c.oy;
+cx.globalAlpha=.35;cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--hb")||"#D6303F";
+cx.beginPath();cx.ellipse(px,py,c.r*(1+Math.min(Math.abs(c.ox),8)/16),c.r,0,0,6.283);cx.fill();
+cx.globalAlpha=.25;cx.fillStyle="#fff";cx.beginPath();cx.arc(px,py,c.r*.4,0,6.283);cx.fill();
+});
+if(!still)requestAnimationFrame(frame);
+}
+frame();
+})();
+</script>
+</body>
+</html>
